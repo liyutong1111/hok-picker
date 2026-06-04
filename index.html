@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>王者荣耀 · 英雄选择助手</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+<style>
+/* ===== Reset & Base ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;background:#000;color:#f0f0f0;min-height:100vh}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#111}
+::-webkit-scrollbar-thumb{background:#444;border-radius:3px}
+
+/* ===== Game Colors ===== */
+.bg-dark{background:#000}
+.bg-darker{background:#000}
+.bg-panel{background:#0a0a0a}
+.border-game{border-color:#333}
+.text-gold{color:#f0f000}
+.text-dim{color:#888}
+.text-main{color:#f0f0f0}
+
+/* ===== Layout ===== */
+.flex{display:flex}
+.flex-col{flex-direction:column}
+.items-center{align-items:center}
+.justify-center{justify-content:center}
+.justify-between{justify-content:space-between}
+.gap-1{gap:4px}
+.gap-2{gap:8px}
+.gap-3{gap:12px}
+.gap-4{gap:16px}
+.flex-1{flex:1}
+.flex-wrap{flex-wrap:wrap}
+.grid{display:grid}
+.grid-cols-2{grid-template-columns:repeat(2,1fr)}
+.grid-cols-5{grid-template-columns:repeat(5,1fr)}
+.w-full{width:100%}
+.max-w-6xl{max-width:72rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.text-center{text-align:center}
+.overflow-auto{overflow:auto}
+.overflow-hidden{overflow:hidden}
+.relative{position:relative}
+.absolute{position:absolute}
+.inset-0{top:0;right:0;bottom:0;left:0}
+.z-50{z-index:50}
+.shrink-0{flex-shrink:0}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.whitespace-nowrap{white-space:nowrap}
+
+/* ===== Spacing ===== */
+.p-1{padding:4px}
+.p-2{padding:8px}
+.p-3{padding:12px}
+.p-4{padding:16px}
+.p-6{padding:24px}
+.px-1{padding-left:4px;padding-right:4px}
+.px-2{padding-left:8px;padding-right:8px}
+.px-3{padding-left:12px;padding-right:12px}
+.px-4{padding-left:16px;padding-right:16px}
+.py-0\.5{padding-top:2px;padding-bottom:2px}
+.py-1{padding-top:4px;padding-bottom:4px}
+.py-1\.5{padding-top:6px;padding-bottom:6px}
+.py-2{padding-top:8px;padding-bottom:8px}
+.py-3{padding-top:12px;padding-bottom:12px}
+.py-4{padding-top:16px;padding-bottom:16px}
+.py-6{padding-top:24px;padding-bottom:24px}
+.pt-1{padding-top:4px}
+.pt-2{padding-top:8px}
+.pt-3{padding-top:12px}
+.pb-1{padding-bottom:4px}
+.pb-3{padding-bottom:12px}
+.mb-0\.5{margin-bottom:2px}
+.mb-1{margin-bottom:4px}
+.mb-1\.5{margin-bottom:6px}
+.mb-2{margin-bottom:8px}
+.mb-3{margin-bottom:12px}
+.mb-4{margin-bottom:16px}
+.mt-0\.5{margin-top:2px}
+.mt-1{margin-top:4px}
+.mt-1\.5{margin-top:6px}
+.mt-3{margin-top:12px}
+.mt-4{margin-top:16px}
+.mr-1{margin-right:4px}
+.ml-1{margin-left:4px}
+.mx-4{margin-left:16px;margin-right:16px}
+
+/* ===== Typography ===== */
+.text-xs{font-size:0.7rem}
+.text-sm{font-size:0.8rem}
+.text-base{font-size:0.9rem}
+.text-lg{font-size:1.1rem}
+.text-xl{font-size:1.25rem}
+.text-2xl{font-size:1.5rem}
+.text-3xl{font-size:1.75rem}
+.font-bold{font-weight:700}
+.font-medium{font-weight:500}
+.leading-tight{line-height:1.25}
+
+/* ===== Borders ===== */
+.rounded{border-radius:4px}
+.rounded-lg{border-radius:8px}
+.rounded-xl{border-radius:12px}
+.rounded-full{border-radius:999px}
+.border{border:1px solid #333}
+.border-2{border:2px solid}
+.border-b{border-bottom:1px solid #333}
+.border-t{border-top:1px solid #333}
+
+/* ===== Header ===== */
+.header{border-bottom:1px solid #333;background:#000;padding:12px 16px}
+.header-inner{max-width:72rem;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.header-title{font-size:1.25rem;font-weight:700;color:#f0f000}
+.header-sub{font-size:0.7rem;color:#888}
+
+/* ===== Buttons ===== */
+.btn{border:1px solid #333;border-radius:8px;padding:6px 12px;font-size:0.8rem;cursor:pointer;color:#f0f0f0;background:transparent;transition:all 0.2s;font-family:inherit}
+.btn:hover{border-color:#f0f000;color:#f0f000}
+.btn-reset:hover{border-color:#f00000;color:#f00000}
+.btn-sm{padding:4px 8px;font-size:0.7rem}
+.btn-gold{background:rgba(240,240,0,0.1);color:#f0f000;border-color:#f0f000}
+.btn-ghost{border:none;background:transparent;cursor:pointer;font-family:inherit}
+
+/* ===== Team Panel ===== */
+.team-panel{background:#0a0a0a;border:1px solid #333;border-radius:12px;overflow:hidden}
+.team-header{padding:10px 16px;border-bottom:1px solid #333;display:flex;align-items:center;justify-content:space-between}
+.team-header.blue{background:linear-gradient(to right,rgba(0,0,240,0.2),transparent);border-bottom-color:rgba(0,0,240,0.3)}
+.team-header.red{background:linear-gradient(to right,rgba(240,0,0,0.2),transparent);border-bottom-color:rgba(240,0,0,0.3)}
+.slots-row{display:flex;justify-content:center;gap:12px;padding:16px}
+.slot-labels{display:flex;justify-content:center;gap:12px;padding:0 16px 12px}
+
+/* ===== Position Slot ===== */
+.slot{display:flex;flex-direction:column;align-items:center;gap:4px}
+.slot-btn{width:64px;height:64px;border:2px solid;border-radius:12px;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;position:relative;font-family:inherit}
+.slot-btn.empty-blue{border-color:rgba(0,0,240,0.5)}
+.slot-btn.empty-blue:hover{border-color:#0000f0;background:rgba(0,0,240,0.1)}
+.slot-btn.empty-red{border-color:rgba(240,0,0,0.5)}
+.slot-btn.empty-red:hover{border-color:#f00000;background:rgba(240,0,0,0.1)}
+.slot-btn.filled{box-shadow:0 0 12px rgba(240,240,0,0.4)}
+.slot-remove{position:absolute;top:-6px;right:-6px;width:20px;height:20px;background:#f00000;border-radius:50%;color:#fff;font-size:11px;display:none;align-items:center;justify-content:center;border:none;cursor:pointer;font-family:inherit;line-height:1}
+.slot-btn:hover .slot-remove{display:flex}
+
+/* ===== Hero Selector Modal ===== */
+.modal-overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.85)}
+.modal{background:#0a0a0a;border:1px solid #333;border-radius:12px;width:500px;max-height:600px;display:flex;flex-direction:column;box-shadow:0 0 40px rgba(240,240,0,0.1);animation:slideUp 0.25s ease-out;margin:0 16px}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid #333}
+.modal-body{flex:1;overflow-y:auto;padding:12px 16px 16px}
+.search-input{width:100%;padding:8px 12px;background:#000;border:1px solid #333;border-radius:8px;color:#f0f0f0;font-size:0.8rem;font-family:inherit;outline:none;transition:border-color 0.2s}
+.search-input:focus{border-color:#f0f000}
+.search-input::placeholder{color:#666}
+.role-tabs{display:flex;gap:4px;margin-bottom:12px;overflow-x:auto}
+.role-tab{padding:4px 10px;font-size:0.7rem;border-radius:999px;border:1px solid #333;background:#000;color:#888;cursor:pointer;transition:all 0.2s;white-space:nowrap;font-family:inherit}
+.role-tab.active{background:#f0f000;color:#000;border-color:#f0f000;font-weight:700}
+.hero-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.hero-card{padding:8px 4px;border-radius:8px;border:1px solid transparent;cursor:pointer;transition:all 0.2s;text-align:center;font-family:inherit;background:#000;color:inherit}
+.hero-card:hover{background:rgba(240,240,0,0.08);border-color:rgba(240,240,0,0.3)}
+
+/* ===== Recommendations ===== */
+.rec-panel{background:#0a0a0a;border:1px solid #333;border-radius:12px;padding:16px;animation:slideUp 0.3s ease-out}
+.rec-card{padding:8px;border-radius:8px;border:1px solid #333;cursor:pointer;transition:all 0.2s;text-align:center;font-family:inherit;background:#000;color:inherit}
+.rec-card:hover{background:rgba(240,240,0,0.08);border-color:rgba(240,240,0,0.4)}
+
+/* ===== Analysis ===== */
+.analysis-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:#0a0a0a;border:1px solid #333;border-radius:12px;padding:16px}
+
+/* ===== Win Rate Gauge ===== */
+.gauge-container{display:flex;flex-direction:column;align-items:center}
+.breakdown-bar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.bar-track{flex:1;height:6px;background:#000;border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width 0.5s ease-out}
+
+/* ===== Items ===== */
+.item-tag{padding:6px 10px;border-radius:8px;border:1px solid;font-size:0.7rem;transition:transform 0.15s}
+.item-tag:hover{transform:scale(1.05)}
+.item-tag.core{border-color:rgba(240,240,0,0.5);background:rgba(240,240,0,0.1);color:#f0f000}
+
+/* ===== Footer ===== */
+.footer{border-top:1px solid #333;padding:12px;text-align:center}
+
+/* ===== Animations ===== */
+@keyframes slideUp{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+.animate-slide-up{animation:slideUp 0.3s ease-out}
+
+/* ===== Misc ===== */
+.text-blue{color:#0000f0}
+.text-red{color:#f00000}
+.text-green{color:#00f000}
+.text-yellow{color:#f0f000}
+.text-purple{color:#a000f0}
+.text-cyan{color:#00f0f0}
+.text-orange{color:#f08000}
+.text-right{text-align:right}
+.w-14{width:56px}
+.w-16{width:64px}
+.h-1\.5{height:6px}
+.min-h-screen{min-height:100vh}
+.space-y-1\.5 > * + *{margin-top:6px}
+.space-y-4 > * + *{margin-top:16px}
+.space-y-6 > * + *{margin-top:24px}
+.hover-scale:hover{transform:scale(1.05)}
+.text-\[10px\]{font-size:10px}
+.text-\[9px\]{font-size:9px}
+.text-\[8px\]{font-size:8px}
+.rounded-t-xl{border-radius:12px 12px 0 0}
+.-top-1{top:-4px}
+.-right-1{right:-4px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel">
+const { createElement: h, Fragment, useState, useMemo, useCallback } = React;
+
+// ============================================================
+// TYPES & CONSTANTS
+// ============================================================
+const POSITION_LABELS = ['对抗路', '打野', '中路', '发育路', '游走'];
+const ROLE_LABELS = { tank:'坦克', warrior:'战士', assassin:'刺客', mage:'法师', marksman:'射手', support:'辅助' };
+const ROLE_COLORS = { tank:'#0000f0', warrior:'#f0f000', assassin:'#f00000', mage:'#f000f0', marksman:'#00f000', support:'#00f0f0' };
+const ROLE_ICONS = { tank:'🛡️', warrior:'⚔️', assassin:'🗡️', mage:'🔮', marksman:'🏹', support:'💚' };
+const ALL_ROLES = ['all','tank','warrior','assassin','mage','marksman','support'];
+const ROLE_TABS = [
+  {key:'all',label:'全部'},{key:'tank',label:'坦克'},{key:'warrior',label:'战士'},
+  {key:'assassin',label:'刺客'},{key:'mage',label:'法师'},{key:'marksman',label:'射手'},{key:'support',label:'辅助'}
+];
+
+// ============================================================
+// ITEMS DATA
+// ============================================================
+const ITEMS = [
+  {id:'wujinzhanren',name:'无尽战刃',type:'attack',tier:3,stats:'+130物理攻击 +20%暴击率',desc:'暴击伤害提升40%，核心暴击装备'},
+  {id:'zongshizhili',name:'宗师之力',type:'attack',tier:3,stats:'+80物理攻击 +20%暴击率',desc:'使用技能后下次普攻额外造成80%物理伤害'},
+  {id:'poxiao',name:'破晓',type:'attack',tier:3,stats:'+50物理攻击 +35%攻击速度 +10%暴击率',desc:'远程英雄获得40%物理穿透'},
+  {id:'pojia',name:'破甲弓',type:'attack',tier:3,stats:'+80物理攻击 +10%冷却缩减',desc:'+40%物理穿透'},
+  {id:'zhuxuemuhang',name:'逐日之弓',type:'attack',tier:3,stats:'+25%攻击速度 +10%暴击率',desc:'主动：增加150射程和40%移速'},
+  {id:'yingren',name:'影刃',type:'attack',tier:3,stats:'+40%攻击速度 +10%暴击率 +5%移速',desc:'暴击后获得30%攻速和10%移速'},
+  {id:'mosunzhili',name:'末世',type:'attack',tier:3,stats:'+60物理攻击 +30%攻击速度 +10%物理吸血',desc:'普攻附带目标当前生命值8%的物理伤害'},
+  {id:'hanbingzhanqi',name:'寒冰战旗',type:'attack',tier:3,stats:'+40物理攻击 +600最大生命',desc:'普攻减少敌人移速和攻速'},
+  {id:'mingdaosimang',name:'名刀·司命',type:'attack',tier:3,stats:'+60物理攻击 +5%冷却缩减',desc:'受到致命伤害时免疫死亡1秒'},
+  {id:'bawangchongzhuang',name:'霸者重装',type:'defense',tier:3,stats:'+2000最大生命',desc:'脱战后每秒恢复3%最大生命'},
+  {id:'buxiangzhengzhao',name:'不祥征兆',type:'defense',tier:3,stats:'+1200最大生命 +220物理防御',desc:'受到攻击减少攻击者30%攻速和15%移速'},
+  {id:'fanjia',name:'反伤刺甲',type:'defense',tier:3,stats:'+30物理攻击 +400物理防御',desc:'受到物理伤害时反弹25%伤害'},
+  {id:'jidaohanbao',name:'极寒风暴',type:'defense',tier:3,stats:'+360物理防御 +15%冷却缩减',desc:'受到伤害触发寒冰冲击'},
+  {id:'honglindoupeng',name:'红莲斗篷',type:'defense',tier:3,stats:'+240物理防御 +1200最大生命',desc:'每秒对周围敌人造成2%最大生命的法术伤害'},
+  {id:'mofangnvdou',name:'魔女斗篷',type:'defense',tier:3,stats:'+200法术防御 +1000最大生命',desc:'脱战获得吸收法术伤害的护盾'},
+  {id:'sunwukongzhiwu',name:'孙膑之悟',type:'defense',tier:2,stats:'+100物理防御 +600最大生命',desc:'受到伤害有概率减少技能CD'},
+  {id:'xianjiazhiren',name:'贤者的庇护',type:'defense',tier:3,stats:'+140物理防御 +140法术防御',desc:'死亡后2秒原地复活（150秒CD）'},
+  {id:'huixiangzhiqi',name:'回响之杖',type:'magic',tier:3,stats:'+240法术攻击 +7%移速',desc:'技能命中触发小范围爆炸'},
+  {id:'boshifennuzhizhang',name:'博学者之怒',type:'magic',tier:3,stats:'+240法术攻击',desc:'法术攻击提升35%'},
+  {id:'xuwushouzhang',name:'虚无法杖',type:'magic',tier:3,stats:'+240法术攻击 +500最大生命',desc:'+45%法术穿透'},
+  {id:'shenshangzhishu',name:'贤者之书',type:'magic',tier:3,stats:'+400法术攻击 +10%冷却缩减',desc:'每100法术攻击增加0.8%伤害'},
+  {id:'huiguxiang',name:'辉月',type:'magic',tier:3,stats:'+160法术攻击 +10%冷却缩减',desc:'主动：1.5秒内免疫所有效果'},
+  {id:'tianjiazhiren',name:'天降之刃',type:'magic',tier:3,stats:'+180法术攻击 +500最大法力',desc:'技能命中额外造成8%当前生命伤害'},
+  {id:'tongzhemianju',name:'痛苦面具',type:'magic',tier:3,stats:'+120法术攻击 +5%冷却缩减 +800最大生命',desc:'技能命中造成3%当前生命伤害'},
+  {id:'renzhijiandie',name:'忍之坚甲',type:'magic',tier:3,stats:'+160法术攻击 +360物理防御',desc:'每秒增加2%伤害输出，最多10%'},
+  {id:'dikangzhixue',name:'抵抗之靴',type:'movement',tier:2,stats:'+110法术防御 +60移速',desc:'+35%韧性（减少控制时间）'},
+  {id:'yingrenzhiwu',name:'影忍之足',type:'movement',tier:2,stats:'+110物理防御 +60移速',desc:'减少15%普攻伤害'},
+  {id:'jisuozhixue',name:'急速之靴',type:'movement',tier:2,stats:'+60移速 +25%攻击速度',desc:'适合攻速英雄'},
+  {id:'fashizhixue',name:'法师之靴',type:'movement',tier:2,stats:'+60移速 +75法术穿透',desc:'适合法术英雄'},
+  {id:'buzhihuoyi',name:'不治火翼',type:'support',tier:2,stats:'+300最大生命 +5%移速',desc:'周围友军增加10%攻速和5%冷却'},
+  {id:'langwenzhizhang',name:'狼纹之杖',type:'support',tier:3,stats:'+800最大生命 +10%移速',desc:'主动：周围友军增加50%移速持续3秒'},
+  {id:'sunchengzhili',name:'孙膑之励',type:'support',tier:3,stats:'+1000最大生命 +10%冷却缩减',desc:'周围友军增加20%攻速和10%冷却'},
+  {id:'shengzhezhishu',name:'圣者之书',type:'support',tier:3,stats:'+200法术攻击 +10%冷却缩减',desc:'治疗和护盾效果提升20%'},
+  {id:'tianqiongzhiyu',name:'天穹之羽',type:'jungle',tier:3,stats:'+40物理攻击 +10%冷却缩减',desc:'对野怪伤害+60%，击杀野怪获得额外经验'},
+];
+const getItemById = id => ITEMS.find(i => i.id === id);
+const getItemsByIds = ids => ids.map(getItemById).filter(Boolean);
+
+// ============================================================
+// HEROES DATA
+// ============================================================
+const HEROES = [
+  // Tanks
+  {id:'zhangfei',name:'张飞',title:'禁血狂兽',role:'tank',difficulty:1,damageType:'physical',icon:'🛡️',strongAgainst:['diaochan','ake','lanlingwang','libai'],weakAgainst:['lvbu','makeboluo','direnjie','gongsunli'],goodWith:['houyi','luban','angela','wangzhaojun'],builds:[{name:'标准坦克辅助',desc:'主打保护和控制',playstyle:'standard',coreItems:['buzhihuoyi','bawangchongzhuang','buxiangzhengzhao'],boots:['dikangzhixue','yingrenzhiwu'],situational:['jidaohanbao','mofangnvdou','honglindoupeng','xianjiazhiren']}]},
+  {id:'xiahoudun',name:'夏侯惇',title:'不羁之风',role:'tank',difficulty:2,damageType:'physical',icon:'🛡️',strongAgainst:['lanlingwang','ake','hanxin','libai'],weakAgainst:['makeboluo','direnjie','lvbu','diaochan'],goodWith:['houyi','angela','wangzhaojun','daji'],builds:[{name:'半肉战士',desc:'能抗能打',playstyle:'aggressive',coreItems:['honglindoupeng','bawangchongzhuang','fanjia'],boots:['dikangzhixue','yingrenzhiwu'],situational:['buxiangzhengzhao','mofangnvdou','jidaohanbao','sunwukongzhiwu']}]},
+  {id:'lianpo',name:'廉颇',title:'正义爆轰',role:'tank',difficulty:1,damageType:'physical',icon:'🛡️',strongAgainst:['lanlingwang','ake','hanxin','libai'],weakAgainst:['makeboluo','lvbu','diaochan','direnjie'],goodWith:['houyi','angela','daji','wangzhaojun'],builds:[{name:'纯肉控制',desc:'前排开团',playstyle:'defensive',coreItems:['bawangchongzhuang','buxiangzhengzhao','jidaohanbao'],boots:['dikangzhixue'],situational:['fanjia','honglindoupeng','mofangnvdou','xianjiazhiren']}]},
+  {id:'dunshan',name:'盾山',title:'无尽之盾',role:'tank',difficulty:2,damageType:'physical',icon:'🛡️',strongAgainst:['daji','angela','houyi','luban','wangzhaojun'],weakAgainst:['wangzhaojun','diaochan','lvbu','makeboluo'],goodWith:['huangzhong','luban','direnjie'],builds:[{name:'护盾格挡',desc:'盾牌格挡飞行物',playstyle:'defensive',coreItems:['bawangchongzhuang','buxiangzhengzhao','jidaohanbao'],boots:['dikangzhixue'],situational:['fanjia','mofangnvdou','honglindoupeng','sunchengzhili']}]},
+  {id:'niutou',name:'牛魔',title:'精英酋长',role:'tank',difficulty:1,damageType:'physical',icon:'🛡️',strongAgainst:['lanlingwang','ake','daji','angela'],weakAgainst:['makeboluo','direnjie','diaochan','lvbu'],goodWith:['sunshangxiang','houyi','wangzhaojun'],builds:[{name:'开团坦克',desc:'强力开团',playstyle:'standard',coreItems:['bawangchongzhuang','buxiangzhengzhao','jidaohanbao'],boots:['dikangzhixue'],situational:['fanjia','honglindoupeng','mofangnvdou','xianjiazhiren']}]},
+  // Warriors
+  {id:'lvbu',name:'吕布',title:'无双之魔',role:'warrior',difficulty:2,damageType:'mixed',icon:'⚔️',strongAgainst:['zhangfei','lianpo','dunshan','xiahoudun','niutou'],weakAgainst:['makeboluo','gongsunli','direnjie','diaochan'],goodWith:['guiguzi','daji','wangzhaojun'],builds:[{name:'半肉真伤流',desc:'真实伤害克制坦克',playstyle:'aggressive',coreItems:['honglindoupeng','wujinzhanren','poxiao'],boots:['dikangzhixue','yingrenzhiwu'],situational:['bawangchongzhuang','fanjia','sunwukongzhiwu','mofangnvdou']}]},
+  {id:'kai',name:'铠',title:'破灭刃锋',role:'warrior',difficulty:1,damageType:'physical',icon:'⚔️',strongAgainst:['daji','angela','houyi','luban','ake'],weakAgainst:['makeboluo','gongsunli','diaochan','lvbu'],goodWith:['guiguzi','wangzhaojun','zhangfei'],builds:[{name:'暴击输出',desc:'高暴击秒杀脆皮',playstyle:'aggressive',coreItems:['honglindoupeng','wujinzhanren','zongshizhili'],boots:['dikangzhixue'],situational:['fanjia','sunwukongzhiwu','bawangchongzhuang','poxiao']}]},
+  {id:'huamulan',name:'花木兰',title:'传说之刃',role:'warrior',difficulty:3,damageType:'physical',icon:'⚔️',strongAgainst:['houyi','luban','daji','angela','ake'],weakAgainst:['diaochan','lvbu','makeboluo','gongsunli'],goodWith:['guiguzi','lianpo','wangzhaojun'],builds:[{name:'穿透秒杀流',desc:'双形态爆发',playstyle:'aggressive',coreItems:['honglindoupeng','wujinzhanren','poxiao'],boots:['yingrenzhiwu','dikangzhixue'],situational:['fanjia','sunwukongzhiwu','bawangchongzhuang','mofangnvdou']}]},
+  {id:'guanyu',name:'关羽',title:'一骑当千',role:'warrior',difficulty:3,damageType:'physical',icon:'⚔️',strongAgainst:['houyi','luban','daji','angela','diaochan'],weakAgainst:['lianpo','zhangfei','xiahoudun','niutou'],goodWith:['guiguzi','wangzhaojun','makeboluo'],builds:[{name:'移速冲锋',desc:'高移速打乱阵型',playstyle:'aggressive',coreItems:['honglindoupeng','bawangchongzhuang','poxiao'],boots:['dikangzhixue'],situational:['fanjia','wujinzhanren','mofangnvdou','sunwukongzhiwu']}]},
+  {id:'caocao',name:'曹操',title:'鲜血枭雄',role:'warrior',difficulty:2,damageType:'physical',icon:'⚔️',strongAgainst:['hanxin','libai','ake','lanlingwang'],weakAgainst:['diaochan','lvbu','makeboluo','gongsunli'],goodWith:['guiguzi','zhangfei','wangzhaojun'],builds:[{name:'吸血战士',desc:'高额吸血持续作战',playstyle:'aggressive',coreItems:['honglindoupeng','wujinzhanren','bawangchongzhuang'],boots:['dikangzhixue'],situational:['fanjia','sunwukongzhiwu','mofangnvdou','poxiao']}]},
+  {id:'laofuzi',name:'老夫子',title:'万古长明',role:'warrior',difficulty:2,damageType:'physical',icon:'⚔️',strongAgainst:['libai','hanxin','guanyu','lan'],weakAgainst:['diaochan','makeboluo','lvbu','gongsunli'],goodWith:['daqiao','guiguzi','zhangfei'],builds:[{name:'单带战士',desc:'单挑能力强',playstyle:'aggressive',coreItems:['honglindoupeng','wujinzhanren','bawangchongzhuang'],boots:['dikangzhixue'],situational:['fanjia','sunwukongzhiwu','mofangnvdou','poxiao']}]},
+  // Assassins
+  {id:'libai',name:'李白',title:'青莲剑仙',role:'assassin',difficulty:3,damageType:'physical',icon:'🗡️',strongAgainst:['houyi','luban','daji','angela','wangzhaojun'],weakAgainst:['zhangfei','lianpo','xiahoudun','kai','niutou'],goodWith:['guiguzi','daji','wangzhaojun'],builds:[{name:'穿透爆发',desc:'多段位移收割',playstyle:'aggressive',coreItems:['honglindoupeng','zongshizhili','poxiao'],boots:['jisuozhixue'],situational:['wujinzhanren','sunwukongzhiwu','mingdaosimang','fanjia']}]},
+  {id:'hanxin',name:'韩信',title:'国士无双',role:'assassin',difficulty:3,damageType:'physical',icon:'🗡️',strongAgainst:['houyi','luban','daji','angela'],weakAgainst:['zhangfei','lianpo','kai','xiahoudun','niutou'],goodWith:['guiguzi','wangzhaojun','daji'],builds:[{name:'攻速暴击',desc:'高攻速高暴击',playstyle:'aggressive',coreItems:['honglindoupeng','wujinzhanren','zongshizhili'],boots:['jisuozhixue'],situational:['poxiao','sunwukongzhiwu','mingdaosimang','fanjia']}]},
+  {id:'lanlingwang',name:'兰陵王',title:'暗影刀锋',role:'assassin',difficulty:2,damageType:'physical',icon:'🗡️',strongAgainst:['houyi','luban','daji','angela','wangzhaojun'],weakAgainst:['zhangfei','lianpo','guiguzi','xiahoudun','niutou'],goodWith:['guiguzi','daji','kai'],builds:[{name:'隐身秒杀',desc:'隐身接近秒脆皮',playstyle:'aggressive',coreItems:['honglindoupeng','wujinzhanren','zongshizhili'],boots:['jisuozhixue'],situational:['poxiao','sunwukongzhiwu','fanjia','mingdaosimang']}]},
+  {id:'ake',name:'阿轲',title:'信念之刃',role:'assassin',difficulty:2,damageType:'physical',icon:'🗡️',strongAgainst:['houyi','luban','daji','angela'],weakAgainst:['zhangfei','lianpo','kai','xiahoudun','niutou'],goodWith:['guiguzi','wangzhaojun','daji'],builds:[{name:'背刺暴击',desc:'背后攻击必暴击',playstyle:'aggressive',coreItems:['honglindoupeng','wujinzhanren','zongshizhili'],boots:['jisuozhixue'],situational:['poxiao','sunwukongzhiwu','fanjia','mingdaosimang']}]},
+  {id:'lan',name:'澜',title:'鲨之猎刃',role:'assassin',difficulty:2,damageType:'physical',icon:'🗡️',strongAgainst:['houyi','luban','daji','angela','wangzhaojun'],weakAgainst:['zhangfei','lianpo','kai','xiahoudun'],goodWith:['guiguzi','wangzhaojun','zhangfei'],builds:[{name:'移速收割',desc:'追击残血收割',playstyle:'aggressive',coreItems:['honglindoupeng','zongshizhili','poxiao'],boots:['jisuozhixue'],situational:['wujinzhanren','sunwukongzhiwu','fanjia','mingdaosimang']}]},
+  // Mages
+  {id:'daji',name:'妲己',title:'魅力之狐',role:'mage',difficulty:1,damageType:'magic',icon:'🔮',strongAgainst:['libai','hanxin','lanlingwang','ake','lan'],weakAgainst:['dunshan','kai','huamulan','guanyu','caocao'],goodWith:['zhangfei','lianpo','kai','lvbu'],builds:[{name:'法强爆发',desc:'一套秒脆皮',playstyle:'aggressive',coreItems:['huixiangzhiqi','boshifennuzhizhang','xuwushouzhang'],boots:['fashizhixue'],situational:['tianjiazhiren','shenshangzhishu','huiguxiang','tongzhemianju']}]},
+  {id:'angela',name:'安琪拉',title:'暗夜萝莉',role:'mage',difficulty:1,damageType:'magic',icon:'🔮',strongAgainst:['zhangfei','lianpo','xiahoudun','niutou'],weakAgainst:['lanlingwang','guanyu','ake','lan','hanxin'],goodWith:['zhangfei','lianpo','niutou','dunshan'],builds:[{name:'法术穿透',desc:'高法穿打坦克',playstyle:'standard',coreItems:['huixiangzhiqi','boshifennuzhizhang','xuwushouzhang'],boots:['fashizhixue'],situational:['tianjiazhiren','shenshangzhishu','huiguxiang','tongzhemianju']}]},
+  {id:'wangzhaojun',name:'王昭君',title:'冰雪之华',role:'mage',difficulty:1,damageType:'magic',icon:'🔮',strongAgainst:['dunshan','huangzhong','luban','houyi'],weakAgainst:['lanlingwang','guanyu','lan','hanxin','libai'],goodWith:['zhangfei','guiguzi','lianpo','lvbu'],builds:[{name:'控制法师',desc:'强控+范围伤害',playstyle:'standard',coreItems:['huixiangzhiqi','boshifennuzhizhang','xuwushouzhang'],boots:['fashizhixue','dikangzhixue'],situational:['tianjiazhiren','shenshangzhishu','tongzhemianju','huiguxiang']}]},
+  {id:'diaochan',name:'貂蝉',title:'绝世舞姬',role:'mage',difficulty:3,damageType:'magic',icon:'🔮',strongAgainst:['zhangfei','lianpo','xiahoudun','lvbu','kai'],weakAgainst:['dunshan','guanyu','zhugeliang'],goodWith:['zhangfei','lianpo','niutou'],builds:[{name:'冷却回血',desc:'短CD持续输出',playstyle:'aggressive',coreItems:['huixiangzhiqi','renzhijiandie','xuwushouzhang'],boots:['fashizhixue','dikangzhixue'],situational:['boshifennuzhizhang','tianjiazhiren','shenshangzhishu','huiguxiang']}]},
+  {id:'zhugeliang',name:'诸葛亮',title:'绝代智谋',role:'mage',difficulty:2,damageType:'magic',icon:'🔮',strongAgainst:['diaochan','daji','angela','wangzhaojun'],weakAgainst:['lanlingwang','guanyu','lan','libai'],goodWith:['zhangfei','guiguzi','lianpo'],builds:[{name:'法强收割',desc:'大招刷新收割',playstyle:'aggressive',coreItems:['huixiangzhiqi','boshifennuzhizhang','xuwushouzhang'],boots:['fashizhixue'],situational:['tianjiazhiren','shenshangzhishu','tongzhemianju','huiguxiang']}]},
+  {id:'xiaoqiao',name:'小乔',title:'恋之微风',role:'mage',difficulty:1,damageType:'magic',icon:'🔮',strongAgainst:['huangzhong','luban','houyi','dunshan'],weakAgainst:['lanlingwang','libai','hanxin','lan','guanyu'],goodWith:['zhangfei','lianpo','dunshan'],builds:[{name:'范围爆发',desc:'大范围AOE',playstyle:'standard',coreItems:['huixiangzhiqi','boshifennuzhizhang','xuwushouzhang'],boots:['fashizhixue'],situational:['tianjiazhiren','shenshangzhishu','tongzhemianju','huiguxiang']}]},
+  {id:'gaojianli',name:'高渐离',title:'叛逆吟游',role:'mage',difficulty:1,damageType:'magic',icon:'🔮',strongAgainst:['houyi','luban','huangzhong','direnjie'],weakAgainst:['dunshan','guanyu','zhangfei','lianpo'],goodWith:['guiguzi','zhangfei','lianpo'],builds:[{name:'进场法师',desc:'大招进场AOE',playstyle:'aggressive',coreItems:['huixiangzhiqi','boshifennuzhizhang','xuwushouzhang'],boots:['fashizhixue','dikangzhixue'],situational:['tianjiazhiren','shenshangzhishu','huiguxiang','tongzhemianju']}]},
+  {id:'yingzheng',name:'嬴政',title:'王者独尊',role:'mage',difficulty:2,damageType:'magic',icon:'🔮',strongAgainst:['dunshan','huangzhong','houyi','luban','xiaoqiao'],weakAgainst:['lanlingwang','libai','hanxin','lan','guanyu'],goodWith:['zhangfei','lianpo','niutou'],builds:[{name:'远程消耗',desc:'超远距离消耗',playstyle:'standard',coreItems:['huixiangzhiqi','boshifennuzhizhang','xuwushouzhang'],boots:['fashizhixue'],situational:['tianjiazhiren','shenshangzhishu','tongzhemianju','huiguxiang']}]},
+  // Marksmen
+  {id:'houyi',name:'后羿',title:'半神之弓',role:'marksman',difficulty:1,damageType:'physical',icon:'🏹',strongAgainst:['zhangfei','lianpo','niutou','xiahoudun'],weakAgainst:['libai','hanxin','lanlingwang','guanyu','ake','lan','kai','huamulan'],goodWith:['zhangfei','lianpo','niutou','dunshan'],builds:[{name:'攻速暴击',desc:'高攻速持续输出',playstyle:'standard',coreItems:['wujinzhanren','zongshizhili','pojia'],boots:['jisuozhixue'],situational:['zhuxuemuhang','yingren','mingdaosimang','poxiao']}]},
+  {id:'luban',name:'鲁班七号',title:'机关造物',role:'marksman',difficulty:1,damageType:'physical',icon:'🏹',strongAgainst:['zhangfei','lianpo','niutou','xiahoudun'],weakAgainst:['libai','hanxin','lanlingwang','guanyu','ake','lan','kai','huamulan'],goodWith:['zhangfei','lianpo','dunshan','niutou'],builds:[{name:'暴击扫射',desc:'被动扫射高伤害',playstyle:'standard',coreItems:['wujinzhanren','zongshizhili','pojia'],boots:['jisuozhixue'],situational:['zhuxuemuhang','yingren','mingdaosimang','poxiao']}]},
+  {id:'makeboluo',name:'马可波罗',title:'远游之枪',role:'marksman',difficulty:2,damageType:'mixed',icon:'🏹',strongAgainst:['zhangfei','lianpo','xiahoudun','lvbu','kai','niutou'],weakAgainst:['gongsunli','direnjie','sunshangxiang'],goodWith:['guiguzi','zhangfei','wangzhaojun'],builds:[{name:'真伤射手',desc:'真伤克制坦克',playstyle:'aggressive',coreItems:['mosunzhili','poxiao','hanbingzhanqi'],boots:['jisuozhixue','dikangzhixue'],situational:['yingren','zhuxuemuhang','mingdaosimang','tianqiongzhiyu']}]},
+  {id:'gongsunli',name:'公孙离',title:'幻舞玲珑',role:'marksman',difficulty:3,damageType:'physical',icon:'🏹',strongAgainst:['makeboluo','direnjie','sunshangxiang'],weakAgainst:['libai','guanyu','lanlingwang','kai','huamulan'],goodWith:['guiguzi','zhangfei','daji'],builds:[{name:'灵活射手',desc:'多段位移高操作',playstyle:'aggressive',coreItems:['wujinzhanren','zongshizhili','pojia'],boots:['jisuozhixue'],situational:['yingren','zhuxuemuhang','mingdaosimang','poxiao']}]},
+  {id:'sunshangxiang',name:'孙尚香',title:'千金重弩',role:'marksman',difficulty:2,damageType:'physical',icon:'🏹',strongAgainst:['makeboluo','gongsunli','direnjie'],weakAgainst:['libai','lanlingwang','guanyu','kai','huamulan'],goodWith:['zhangfei','lianpo','niutou'],builds:[{name:'爆发射手',desc:'技能+普攻爆发',playstyle:'aggressive',coreItems:['wujinzhanren','zongshizhili','poxiao'],boots:['jisuozhixue'],situational:['yingren','zhuxuemuhang','mingdaosimang','pojia']}]},
+  {id:'direnjie',name:'狄仁杰',title:'断案大师',role:'marksman',difficulty:1,damageType:'physical',icon:'🏹',strongAgainst:['makeboluo','gongsunli','sunshangxiang'],weakAgainst:['libai','lanlingwang','guanyu','kai','huamulan'],goodWith:['zhangfei','lianpo','niutou','dunshan'],builds:[{name:'持续输出',desc:'稳定持续输出',playstyle:'standard',coreItems:['wujinzhanren','zongshizhili','pojia'],boots:['jisuozhixue','dikangzhixue'],situational:['yingren','zhuxuemuhang','mingdaosimang','poxiao']}]},
+  {id:'huangzhong',name:'黄忠',title:'燃魂重炮',role:'marksman',difficulty:2,damageType:'physical',icon:'🏹',strongAgainst:['zhangfei','lianpo','niutou'],weakAgainst:['libai','lanlingwang','guanyu','lan','hanxin','kai'],goodWith:['zhangfei','dunshan','lianpo','niutou'],builds:[{name:'炮台射手',desc:'超远炮台',playstyle:'standard',coreItems:['wujinzhanren','zongshizhili','pojia'],boots:['jisuozhixue'],situational:['yingren','zhuxuemuhang','mingdaosimang','poxiao']}]},
+  // Supports
+  {id:'guiguzi',name:'鬼谷子',title:'万物有灵',role:'support',difficulty:2,damageType:'magic',icon:'💚',strongAgainst:['libai','zhugeliang','diaochan'],weakAgainst:['zhangfei','lianpo','niutou','dunshan'],goodWith:['libai','lanlingwang','kai','lvbu','gaojianli'],builds:[{name:'节奏辅助',desc:'隐身带队抓人',playstyle:'aggressive',coreItems:['buzhihuoyi','langwenzhizhang','jidaohanbao'],boots:['jisuozhixue'],situational:['buxiangzhengzhao','mofangnvdou','xianjiazhiren','sunchengzhili']}]},
+  {id:'yao',name:'瑶',title:'鹿灵守心',role:'support',difficulty:1,damageType:'magic',icon:'💚',strongAgainst:['lanlingwang','ake','hanxin'],weakAgainst:['guiguzi','zhangfei','lianpo','niutou'],goodWith:['libai','makeboluo','gongsunli','kai','lan'],builds:[{name:'附身保护',desc:'附身提供护盾',playstyle:'defensive',coreItems:['buzhihuoyi','jidaohanbao','bawangchongzhuang'],boots:['jisuozhixue'],situational:['mofangnvdou','xianjiazhiren','sunchengzhili','honglindoupeng']}]},
+  {id:'caiwenji',name:'蔡文姬',title:'天籁弦音',role:'support',difficulty:1,damageType:'magic',icon:'💚',strongAgainst:['lanlingwang','ake','hanxin'],weakAgainst:['guiguzi','zhangfei','lianpo','niutou'],goodWith:['houyi','luban','huangzhong','direnjie'],builds:[{name:'治疗辅助',desc:'高额回血',playstyle:'defensive',coreItems:['buzhihuoyi','shengzhezhishu','jidaohanbao'],boots:['jisuozhixue','dikangzhixue'],situational:['buxiangzhengzhao','mofangnvdou','xianjiazhiren','sunchengzhili']}]},
+  {id:'sunbin',name:'孙膑',title:'逆流之时',role:'support',difficulty:2,damageType:'magic',icon:'💚',strongAgainst:['guiguzi','lanlingwang'],weakAgainst:['zhangfei','lianpo','dunshan','niutou'],goodWith:['lvbu','kai','huamulan','caocao'],builds:[{name:'加速辅助',desc:'团队加速和抬血',playstyle:'standard',coreItems:['buzhihuoyi','jidaohanbao','buxiangzhengzhao'],boots:['jisuozhixue'],situational:['mofangnvdou','langwenzhizhang','xianjiazhiren','sunchengzhili']}]},
+  {id:'daqiao',name:'大乔',title:'沧海之曜',role:'support',difficulty:3,damageType:'magic',icon:'💚',strongAgainst:['guiguzi','lanlingwang'],weakAgainst:['zhangfei','lianpo','dunshan','niutou'],goodWith:['gongsunli','makeboluo','libai','laofuzi'],builds:[{name:'传送体系',desc:'传送人数差',playstyle:'standard',coreItems:['buzhihuoyi','jidaohanbao','buxiangzhengzhao'],boots:['jisuozhixue'],situational:['mofangnvdou','langwenzhizhang','sunchengzhili','xianjiazhiren']}]},
+  {id:'zhuangzhou',name:'庄周',title:'逍遥幻梦',role:'support',difficulty:1,damageType:'magic',icon:'💚',strongAgainst:['guiguzi','wangzhaojun','daji','angela'],weakAgainst:['zhangfei','lianpo','direnjie','houyi'],goodWith:['houyi','luban','huangzhong'],builds:[{name:'解控辅助',desc:'群体解控',playstyle:'defensive',coreItems:['buzhihuoyi','jidaohanbao','buxiangzhengzhao'],boots:['dikangzhixue','jisuozhixue'],situational:['mofangnvdou','bawangchongzhuang','fanjia','xianjiazhiren']}]},
+];
+
+const getHeroById = id => HEROES.find(h => h.id === id);
+
+// ============================================================
+// UTILS - Counter Pick
+// ============================================================
+function getCounterPicks(enemyTeam, ourTeam, topN = 5) {
+  const selectedIds = new Set([
+    ...enemyTeam.filter(Boolean).map(h => h.id),
+    ...ourTeam.filter(Boolean).map(h => h.id),
+  ]);
+  const available = HEROES.filter(h => !selectedIds.has(h.id));
+  const enemyHeroes = enemyTeam.filter(Boolean);
+  const ourHeroes = ourTeam.filter(Boolean);
+  const ourRoles = new Set(ourHeroes.map(h => h.role));
+
+  const scored = available.map(hero => {
+    let score = 0;
+    const reasons = [];
+    for (const enemy of enemyHeroes) {
+      if (hero.strongAgainst.includes(enemy.id)) { score += 3; reasons.push(`克制敌方${enemy.name}`); }
+      if (hero.weakAgainst.includes(enemy.id)) { score -= 2; reasons.push(`被敌方${enemy.name}克制`); }
+    }
+    for (const ally of ourHeroes) {
+      if (hero.goodWith.includes(ally.id)) { score += 1.5; reasons.push(`与${ally.name}搭配良好`); }
+    }
+    if (!ourRoles.has(hero.role)) { score += ourRoles.size < 3 ? 2 : 1; }
+    const enemyPhysical = enemyHeroes.filter(h => h.damageType === 'physical').length;
+    if (enemyPhysical >= 3 && (hero.role === 'tank' || hero.role === 'warrior')) { score += 1; reasons.push('敌方物理伤害较多'); }
+    const enemyMagic = enemyHeroes.filter(h => h.damageType === 'magic').length;
+    if (enemyMagic >= 3 && (hero.role === 'assassin' || hero.role === 'warrior')) { score += 1; reasons.push('敌方法术英雄多'); }
+    return { hero, score: Math.round(score * 10) / 10, reasons };
+  });
+
+  return scored.sort((a, b) => b.score - a.score).slice(0, topN);
+}
+
+// ============================================================
+// UTILS - Win Rate
+// ============================================================
+function predictWinRate(blueTeam, redTeam) {
+  const blueHeroes = blueTeam.filter(Boolean);
+  const redHeroes = redTeam.filter(Boolean);
+  const base = 50;
+
+  let counterDiff = 0;
+  for (const blue of blueHeroes) {
+    for (const red of redHeroes) {
+      if (blue.strongAgainst.includes(red.id)) counterDiff += 4;
+      if (blue.weakAgainst.includes(red.id)) counterDiff -= 4;
+    }
+  }
+  counterDiff = clamp(counterDiff, -20, 20);
+
+  const blueRoles = new Set(blueHeroes.map(h => h.role));
+  const redRoles = new Set(redHeroes.map(h => h.role));
+  const roleBalance = blueRoles.size >= 4 && redRoles.size < 4 ? 5 : redRoles.size >= 4 && blueRoles.size < 4 ? -5 : 0;
+
+  let synergyBonus = 0;
+  for (let i = 0; i < blueHeroes.length; i++) {
+    for (let j = i + 1; j < blueHeroes.length; j++) {
+      if (blueHeroes[i].goodWith.includes(blueHeroes[j].id)) synergyBonus += 2;
+    }
+  }
+  synergyBonus = clamp(synergyBonus, 0, 8);
+
+  const bluePhys = blueHeroes.filter(h => h.damageType === 'physical').length;
+  const blueMagic = blueHeroes.filter(h => h.damageType === 'magic').length;
+  const blueMixed = blueHeroes.filter(h => h.damageType === 'mixed').length;
+  let damageBalance = 0;
+  if (bluePhys >= 2 && (blueMagic + blueMixed) >= 2) damageBalance += 3;
+  else if (bluePhys === 5 || blueMagic === 5) damageBalance -= 5;
+
+  const totalWinRate = clamp(base + counterDiff + roleBalance + synergyBonus + damageBalance, 5, 95);
+
+  const insights = [];
+  if (counterDiff > 8) insights.push('我方在英雄克制上占优');
+  else if (counterDiff < -8) insights.push('我方在英雄克制上处于劣势');
+  if (blueRoles.size >= 5) insights.push('我方阵容职业齐全，搭配合理');
+  else if (blueHeroes.length >= 4 && blueRoles.size < 3) insights.push('我方阵容职业重叠较多，建议调整');
+  if (synergyBonus >= 4) insights.push('我方英雄之间有良好的搭配效果');
+  if (damageBalance < 0) insights.push('我方伤害类型单一，容易被针对性出装');
+  else if (damageBalance > 0) insights.push('我方伤害类型均衡，敌方难以防守');
+
+  return { winRate: totalWinRate, breakdown: { base, counterDiff, roleBalance, synergyBonus, damageBalance }, insights };
+}
+
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+// ============================================================
+// UTILS - Item Build
+// ============================================================
+function getRecommendedBuild(hero, enemyTeam) {
+  const enemyHeroes = enemyTeam.filter(Boolean);
+  let build = hero.builds[0];
+  const notes = [];
+  const enemyPhysical = enemyHeroes.filter(h => h.damageType === 'physical').length;
+  const enemyMagic = enemyHeroes.filter(h => h.damageType === 'magic').length;
+
+  if (enemyPhysical >= 3 && build.playstyle !== 'defensive') {
+    const defBuild = hero.builds.find(b => b.playstyle === 'defensive');
+    if (defBuild) { build = defBuild; notes.push('敌方物理伤害较多，推荐防御出装'); }
+  }
+  if (enemyMagic >= 3 && !build.situational.includes('mofangnvdou')) {
+    notes.push('敌方法术伤害较多，建议补魔女斗篷');
+  }
+
+  const coreItems = getItemsByIds(build.coreItems);
+  const boots = getItemsByIds(build.boots);
+  const situational = getItemsByIds(build.situational);
+
+  return { build, coreItems, boots, situational, notes };
+}
+
+// ============================================================
+// COMPONENT: Header
+// ============================================================
+function Header({ onReset, onSwap }) {
+  return h('header', {className:'header'},
+    h('div', {className:'header-inner'},
+      h('div', {className:'flex items-center gap-3'},
+        h('span', {className:'text-3xl'}, '👑'),
+        h('div', null,
+          h('h1', {className:'text-xl font-bold', style:{color:'#f0f000'}}, '王者荣耀 · 英雄选择助手'),
+          h('p', {className:'text-xs text-dim'}, 'Counter-Pick · 胜率预测 · 出装推荐')
+        )
+      ),
+      h('div', {className:'flex gap-2'},
+        h('button', {className:'btn', onClick:onSwap, title:'交换红蓝方'}, '🔄 交换'),
+        h('button', {className:'btn btn-reset', onClick:onReset, title:'重置所有'}, '🗑 重置')
+      )
+    )
+  );
+}
+
+// ============================================================
+// COMPONENT: PositionSlot
+// ============================================================
+function PositionSlot({ hero, label, teamColor, isSelected, onClick, onRemove }) {
+  const borderStyle = isSelected ? '2px solid #f0f000' :
+    teamColor === 'blue' ? '2px solid rgba(0,0,240,0.5)' : '2px solid rgba(240,0,0,0.5)';
+  const hoverBg = teamColor === 'blue' ? 'rgba(0,0,240,0.1)' : 'rgba(240,0,0,0.1)';
+
+  return h('div', {className:'slot'},
+    h('button', {
+      className: 'slot-btn',
+      style: {border: borderStyle, boxShadow: isSelected ? '0 0 12px rgba(240,240,0,0.4)' : 'none'},
+      onClick,
+      onMouseEnter: e => { if(!hero) e.target.style.background = hoverBg; },
+      onMouseLeave: e => { if(!hero) e.target.style.background = '#000'; },
+    },
+      hero
+        ? [h('span', {key:'icon', className:'text-xl'}, hero.icon || ROLE_ICONS[hero.role]),
+           h('span', {key:'name', className:'text-[10px] text-main font-medium truncate', style:{width:'56px'}}, hero.name),
+           onRemove && h('button', {key:'del', className:'slot-remove', onClick:e=>{e.stopPropagation();onRemove();}}, '✕')]
+        : [h('span', {key:'plus', className:'text-lg text-dim'}, '+'),
+           h('span', {key:'lbl', className:'text-[9px] text-dim mt-0.5'}, label)]
+    ),
+    hero
+      ? h('span', {className:'text-[10px] px-1 py-0.5 rounded-full', style:{background:'#000', color: ROLE_COLORS[hero.role]}}, ROLE_LABELS[hero.role])
+      : h('span', {className:'text-[10px] text-dim'}, label)
+  );
+}
+
+// ============================================================
+// COMPONENT: HeroSelector (Modal)
+// ============================================================
+function HeroSelector({ onSelect, onClose, usedIds, teamLabel }) {
+  const [role, setRole] = useState('all');
+  const [search, setSearch] = useState('');
+
+  const filtered = useMemo(() => {
+    let list = HEROES.filter(h => !usedIds.has(h.id));
+    if (role !== 'all') list = list.filter(h => h.role === role);
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
+      list = list.filter(h => h.name.includes(q) || h.title.includes(q));
+    }
+    return list;
+  }, [role, search, usedIds]);
+
+  return h('div', {className:'modal-overlay', onClick:onClose},
+    h('div', {className:'modal', onClick:e => e.stopPropagation()},
+      h('div', {className:'modal-header'},
+        h('h3', {className:'text-lg font-bold text-gold'}, '选择英雄 - ' + teamLabel),
+        h('button', {className:'btn-ghost text-dim', onClick:onClose, style:{fontSize:'1.2rem'}}, '✕')
+      ),
+      h('div', {className:'px-4 pt-3'},
+        h('input', {type:'text', className:'search-input', placeholder:'搜索英雄名称...', value:search, onChange:e => setSearch(e.target.value)})
+      ),
+      h('div', {className:'role-tabs px-4 pt-3 pb-1'},
+        ROLE_TABS.map(({key,label}) =>
+          h('button', {key, className:'role-tab' + (role===key?' active':''), onClick:()=>setRole(key)}, label)
+        )
+      ),
+      h('div', {className:'modal-body'},
+        filtered.length === 0
+          ? h('div', {className:'text-center text-dim py-4 text-sm'}, '没有匹配的英雄')
+          : h('div', {className:'hero-grid'},
+              filtered.map(hero =>
+                h('button', {key:hero.id, className:'hero-card', onClick:()=>onSelect(hero)},
+                  h('span', {className:'text-2xl mb-1', style:{display:'block'}}, hero.icon || ROLE_ICONS[hero.role]),
+                  h('span', {className:'text-xs text-main font-medium', style:{display:'block'}}, hero.name),
+                  h('span', {className:'text-[10px]', style:{color:ROLE_COLORS[hero.role]}}, ROLE_LABELS[hero.role])
+                )
+              )
+            )
+      )
+    )
+  );
+}
+
+// ============================================================
+// COMPONENT: TeamPanel
+// ============================================================
+function TeamPanel({ team, teamColor, teamName, onSlotClick, onSlotRemove, selectedSlot, onRandomFill }) {
+  const filled = team.filter(Boolean).length;
+  return h('div', {className:'team-panel'},
+    h('div', {className:'team-header ' + teamColor},
+      h('div', {className:'flex items-center gap-2'},
+        h('span', {className:'text-lg font-bold ' + (teamColor==='blue'?'text-blue':'text-red')},
+          (teamColor==='blue'?'🔵':'🔴') + ' ' + teamName),
+        h('span', {className:'text-xs text-dim'}, filled + '/5 已选')
+      ),
+      h('button', {className:'btn btn-sm', onClick:onRandomFill}, '🎲 随机填充')
+    ),
+    h('div', {className:'slots-row'},
+      team.map((hero, i) =>
+        h(PositionSlot, {
+          key: teamColor + '-' + i,
+          hero, label: POSITION_LABELS[i], teamColor,
+          isSelected: selectedSlot === i,
+          onClick: () => onSlotClick(i),
+          onRemove: hero ? () => onSlotRemove(i) : null,
+        })
+      )
+    ),
+    h('div', {className:'slot-labels'},
+      POSITION_LABELS.map((l, i) => h('span', {key:i, className:'text-[10px] text-dim', style:{width:'64px',textAlign:'center'}}, l))
+    )
+  );
+}
+
+// ============================================================
+// COMPONENT: TeamBuilder
+// ============================================================
+function TeamBuilder({ blueTeam, redTeam, currentSlot, onSlotClick, onSlotRemove, onSelect, onClose, onRandomFill }) {
+  const usedIds = new Set([
+    ...blueTeam.filter(Boolean).map(h=>h.id),
+    ...redTeam.filter(Boolean).map(h=>h.id),
+  ]);
+
+  return h('div', {className:'space-y-4'},
+    h('div', {className:'text-center'},
+      h('p', {className:'text-sm text-dim'}, '点击英雄槽位选择英雄，构建双方阵容')
+    ),
+    h('div', {className:'grid', style:{gridTemplateColumns:'repeat(auto-fit, minmax(360px, 1fr))', gap:'16px'}},
+      h(TeamPanel, {team:blueTeam, teamColor:'blue', teamName:'我方阵容 (蓝方)',
+        onSlotClick: i => onSlotClick('blue',i), onSlotRemove: i => onSlotRemove('blue',i),
+        selectedSlot: currentSlot?.team==='blue' ? currentSlot.index : null, onRandomFill:()=>onRandomFill('blue')}),
+      h(TeamPanel, {team:redTeam, teamColor:'red', teamName:'敌方阵容 (红方)',
+        onSlotClick: i => onSlotClick('red',i), onSlotRemove: i => onSlotRemove('red',i),
+        selectedSlot: currentSlot?.team==='red' ? currentSlot.index : null, onRandomFill:()=>onRandomFill('red')}),
+    ),
+    currentSlot && h(HeroSelector, {
+      onSelect, onClose, usedIds,
+      teamLabel: currentSlot.team === 'blue' ? '我方 (蓝方)' : '敌方 (红方)'
+    })
+  );
+}
+
+// ============================================================
+// COMPONENT: RecommendationPanel
+// ============================================================
+function RecommendationPanel({ picks, onSelect }) {
+  if (picks.length === 0) return null;
+  return h('div', {className:'rec-panel'},
+    h('h3', {className:'text-sm font-bold mb-3 flex items-center gap-2', style:{color:'#f0f000'}},
+      h('span', null, '🎯'), '推荐反制英雄',
+      h('span', {className:'text-xs text-dim', style:{fontWeight:'normal'}}, '（基于敌方阵容分析）')
+    ),
+    h('div', {className:'hero-grid'},
+      picks.map(({hero,score,reasons}) =>
+        h('button', {key:hero.id, className:'rec-card', onClick:()=>onSelect(hero.id)},
+          h('div', {className:'relative flex justify-center mb-1'},
+            h('span', {className:'text-xl'}, hero.icon || ROLE_ICONS[hero.role]),
+            h('span', {className:'absolute text-xs font-bold px-1 rounded', style:{
+              top:'-4px', right:'-4px',
+              background: score>=5?'#00f000':score>=2?'#f0f000':'#555',
+              color:'#fff'}},
+              (score>0?'+':'') + score
+            )
+          ),
+          h('span', {className:'text-xs font-bold text-main', style:{display:'block'}}, hero.name),
+          h('span', {className:'text-[10px]', style:{color:ROLE_COLORS[hero.role],display:'block'}}, ROLE_LABELS[hero.role]),
+          reasons.length > 0 && h('div', {className:'mt-1.5 pt-1.5', style:{borderTop:'1px solid #333'}},
+            reasons.slice(0,2).map((r,i) => h('p', {key:i, className:'text-[9px] text-dim leading-tight'}, '• '+r))
+          )
+        )
+      )
+    )
+  );
+}
+
+// ============================================================
+// COMPONENT: WinRateGauge
+// ============================================================
+function WinRateGauge({ result }) {
+  const { winRate, breakdown, insights } = result;
+  const size = 120, sw = 10, r = (size-sw)/2, circ = 2*Math.PI*r, off = circ - (winRate/100)*circ;
+
+  const getColor = rate => rate>=65?'#00f000':rate>=55?'#80f000':rate>=45?'#f0f000':rate>=35?'#f08000':'#f00000';
+  const getLabel = rate => rate>=65?'大优势':rate>=55?'小优':rate>=45?'均势':rate>=35?'略劣':'劣势';
+  const color = getColor(winRate);
+
+  return h('div', {className:'card'},
+    h('h3', {className:'text-sm font-bold mb-4 flex items-center gap-2', style:{color:'#f0f000'}},
+      h('span',null,'📊'), '胜率预测'
+    ),
+    h('div', {className:'flex flex-col items-center'},
+      h('div', {className:'relative', style:{width:size,height:size}},
+        h('svg', {width:size,height:size,style:{transform:'rotate(-90deg)'}},
+          h('circle', {cx:size/2,cy:size/2,r,fill:'none',stroke:'#333',strokeWidth:sw}),
+          h('circle', {cx:size/2,cy:size/2,r,fill:'none',stroke:color,strokeWidth:sw,strokeLinecap:'round',
+            strokeDasharray:circ,strokeDashoffset:off,style:{transition:'stroke-dashoffset 0.8s ease-out'}})
+        ),
+        h('div', {className:'absolute inset-0 flex flex-col items-center justify-center'},
+          h('span', {className:'text-3xl font-bold', style:{color}}, winRate + '%'),
+          h('span', {className:'text-xs', style:{color}}, getLabel(winRate))
+        )
+      ),
+      h('div', {className:'w-full mt-4 space-y-1.5'},
+        h(BreakdownBar, {label:'基础', value:breakdown.base, max:100, color:'#666'}),
+        h(BreakdownBar, {label:'克制差', value:breakdown.counterDiff+50, max:100,
+          color:breakdown.counterDiff>=0?'#00f000':'#f00000', diff:breakdown.counterDiff}),
+        h(BreakdownBar, {label:'阵容平衡', value:breakdown.roleBalance+50, max:100,
+          color:breakdown.roleBalance>=0?'#00f000':'#f00000'}),
+        h(BreakdownBar, {label:'搭配加成', value:breakdown.synergyBonus+50, max:100, color:'#f000f0'}),
+        h(BreakdownBar, {label:'伤害均衡', value:breakdown.damageBalance+50, max:100,
+          color:breakdown.damageBalance>=0?'#00f0f0':'#f00000'}),
+      ),
+      insights.length > 0 && h('div', {className:'w-full mt-4 pt-3', style:{borderTop:'1px solid #333'}},
+        h('p', {className:'text-xs text-dim mb-2'}, '📝 分析洞察'),
+        h('ul', {className:'space-y-1'},
+          insights.map((ins,i) => h('li', {key:i, className:'text-xs text-main flex items-start gap-1'},
+            h('span', {className:'mt-0.5', style:{color:'#f0f000'}}, '•'), ins))
+        )
+      )
+    )
+  );
+}
+
+function BreakdownBar({ label, value, max, color, diff }) {
+  return h('div', {className:'breakdown-bar'},
+    h('span', {className:'text-[10px] text-dim', style:{width:'56px',textAlign:'right',flexShrink:0}}, label),
+    h('div', {className:'bar-track'},
+      h('div', {className:'bar-fill', style:{width:(Math.max(0,Math.min(100,(value/max)*100)))+'%',backgroundColor:color}})
+    ),
+    diff !== undefined && h('span', {className:'text-[10px] '+(diff>=0?'text-green':'text-red'), style:{width:'32px'}},
+      (diff>=0?'+':'') + diff + '%')
+  );
+}
+
+// ============================================================
+// COMPONENT: ItemBuildDisplay
+// ============================================================
+function ItemBuildDisplay({ recommendation, heroName }) {
+  const { build, coreItems, boots, situational, notes } = recommendation;
+  const typeColors = {attack:'rgba(240,128,0,0.1)',defense:'rgba(0,0,240,0.1)',magic:'rgba(240,0,240,0.1)',
+                      movement:'rgba(0,240,240,0.1)',support:'rgba(0,240,0,0.1)',jungle:'rgba(240,240,0,0.1)'};
+  const typeBorders = {attack:'rgba(240,128,0,0.4)',defense:'rgba(0,0,240,0.4)',magic:'rgba(240,0,240,0.4)',
+                       movement:'rgba(0,240,240,0.4)',support:'rgba(0,240,0,0.4)',jungle:'rgba(240,240,0,0.4)'};
+
+  const ItemTag = ({item, core}) => h('div', {
+    className: 'item-tag' + (core?' core':''),
+    style: core ? {} : {borderColor:typeBorders[item.type]||'#333',background:typeColors[item.type]||'#000'},
+    title: item.stats + '\n' + item.desc,
+    key: item.id
+  }, h('span', {className:'font-medium', style:{color:core?'#f0f000':undefined}}, item.name));
+
+  return h('div', {className:'card'},
+    h('h3', {className:'text-sm font-bold mb-3 flex items-center gap-2', style:{color:'#f0f000'}},
+      h('span',null,'🛡️'), heroName + ' 推荐出装'
+    ),
+    h('div', {className:'flex items-center gap-2 mb-3'},
+      h('span', {className:'px-2 py-0.5 text-xs rounded', style:{background:'rgba(240,240,0,0.2)',color:'#f0f000'}}, build.name),
+      h('span', {className:'px-2 py-0.5 text-xs rounded', style:{
+        background: build.playstyle==='aggressive'?'rgba(240,0,0,0.15)':build.playstyle==='defensive'?'rgba(0,0,240,0.15)':'rgba(136,136,136,0.1)',
+        color: build.playstyle==='aggressive'?'#f00000':build.playstyle==='defensive'?'#0000f0':'#888'
+      }}, build.playstyle==='aggressive'?'进攻型':build.playstyle==='defensive'?'防守型':'均衡型')
+    ),
+    h('p', {className:'text-xs text-dim mb-3'}, build.desc),
+    h('div', {className:'mb-3'},
+      h('p', {className:'text-xs text-dim mb-1.5'}, '🔶 核心装备'),
+      h('div', {className:'flex flex-wrap gap-1.5'}, coreItems.map(item => h(ItemTag, {item, core:true})))
+    ),
+    h('div', {className:'mb-3'},
+      h('p', {className:'text-xs text-dim mb-1.5'}, '👢 鞋子选择'),
+      h('div', {className:'flex flex-wrap gap-1.5'}, boots.map(item => h(ItemTag, {item})))
+    ),
+    h('div', {className:'mb-3'},
+      h('p', {className:'text-xs text-dim mb-1.5'}, '🔧 情景装备'),
+      h('div', {className:'flex flex-wrap gap-1.5'}, situational.map(item => h(ItemTag, {item})))
+    ),
+    notes.length > 0 && h('div', {className:'pt-3', style:{borderTop:'1px solid #333'}},
+      notes.map((n,i) => h('p', {key:i, className:'text-xs flex items-start gap-1', style:{color:'rgba(240,240,0,0.8)'}},
+        h('span',null,'💡'), n))
+    )
+  );
+}
+
+// ============================================================
+// COMPONENT: AnalysisPanel
+// ============================================================
+function AnalysisPanel({ winRateResult, buildRec, selectedHero, bothFull }) {
+  if (!winRateResult) {
+    return h('div', {className:'card text-center py-6'},
+      h('p', {className:'text-sm text-dim'}, '👆 请先在双方阵容中选择英雄，系统将自动分析胜率并推荐出装')
+    );
+  }
+
+  return h('div', {className:'space-y-4 animate-slide-up'},
+    h('div', {className:'text-center'},
+      h('h2', {className:'text-lg font-bold text-gold'}, '📋 阵容分析'),
+      bothFull && h('span', {className:'text-xs text-green'}, '✓ 双方阵容已完整')
+    ),
+    h('div', {className:'analysis-grid'},
+      h(WinRateGauge, {result: winRateResult}),
+      buildRec && selectedHero
+        ? h(ItemBuildDisplay, {recommendation: buildRec, heroName: selectedHero.name})
+        : h('div', {className:'card flex items-center justify-center'},
+            h('p', {className:'text-sm text-dim'}, '💡 在我方阵容中点击选择一个英雄，即可查看该英雄的推荐出装')
+          )
+    )
+  );
+}
+
+// ============================================================
+// APP
+// ============================================================
+function App() {
+  const [blueTeam, setBlueTeam] = useState([null,null,null,null,null]);
+  const [redTeam, setRedTeam] = useState([null,null,null,null,null]);
+  const [currentSlot, setCurrentSlot] = useState(null);
+  const [userHeroId, setUserHeroId] = useState(null);
+
+  const userHero = useMemo(() => userHeroId ? getHeroById(userHeroId) : null, [userHeroId]);
+
+  // Analysis
+  const counterPicks = useMemo(() => {
+    if (redTeam.every(h => h === null)) return [];
+    return getCounterPicks(redTeam, blueTeam, 5);
+  }, [redTeam, blueTeam]);
+
+  const winRateResult = useMemo(() => {
+    const bc = blueTeam.filter(Boolean).length, rc = redTeam.filter(Boolean).length;
+    if (bc === 0 || rc === 0) return null;
+    return predictWinRate(blueTeam, redTeam);
+  }, [blueTeam, redTeam]);
+
+  const buildRec = useMemo(() => {
+    if (!userHero) return null;
+    return getRecommendedBuild(userHero, redTeam);
+  }, [userHero, redTeam]);
+
+  const bothFull = blueTeam.every(h=>h!==null) && redTeam.every(h=>h!==null);
+
+  // Actions
+  const selectHero = useCallback((hero, directTeam, directIndex) => {
+    const team = directTeam || currentSlot?.team;
+    const index = directIndex ?? currentSlot?.index;
+    if (!team || index === undefined || index === null) return;
+
+    if (team === 'blue') {
+      setBlueTeam(prev => { const t = [...prev]; t[index] = hero; return t; });
+    } else {
+      setRedTeam(prev => { const t = [...prev]; t[index] = hero; return t; });
+    }
+    setCurrentSlot(null);
+  }, [currentSlot]);
+
+  const removeHero = useCallback((team, index) => {
+    if (team === 'blue') setBlueTeam(prev => { const t=[...prev]; t[index]=null; return t; });
+    else setRedTeam(prev => { const t=[...prev]; t[index]=null; return t; });
+  }, []);
+
+  const openSelector = useCallback((team, index) => {
+    setCurrentSlot({team, index});
+    if (team === 'blue') {
+      const hero = blueRef.current[index];
+      if (hero) setUserHeroId(hero.id);
+    }
+  }, []);
+
+  const resetAll = useCallback(() => {
+    setBlueTeam([null,null,null,null,null]);
+    setRedTeam([null,null,null,null,null]);
+    setCurrentSlot(null);
+    setUserHeroId(null);
+  }, []);
+
+  const blueRef = React.useRef(blueTeam);
+  const redRef = React.useRef(redTeam);
+  blueRef.current = blueTeam;
+  redRef.current = redTeam;
+
+  const swapTeams = useCallback(() => {
+    const oldBlue = blueRef.current;
+    const oldRed = redRef.current;
+    setBlueTeam(oldRed);
+    setRedTeam(oldBlue);
+  }, []);
+
+  const randomFill = useCallback((team) => {
+    const usedIds = new Set([...blueRef.current.filter(Boolean).map(h=>h.id), ...redRef.current.filter(Boolean).map(h=>h.id)]);
+    const available = HEROES.filter(h => !usedIds.has(h.id));
+    const roles = ['tank','warrior','assassin','mage','marksman'];
+    const newTeam = [];
+    for (let i = 0; i < 5; i++) {
+      const candidates = available.filter(h => h.role === roles[i] && !newTeam.find(t=>t?.id===h.id));
+      const pick = candidates.length > 0 ? candidates[Math.floor(Math.random()*candidates.length)] :
+        available.filter(h => !newTeam.find(t=>t?.id===h.id))[0] || null;
+      newTeam.push(pick || null);
+    }
+    if (team === 'blue') setBlueTeam(newTeam);
+    else setRedTeam(newTeam);
+  }, []);
+
+  const handleSlotClick = useCallback((team, index) => {
+    setCurrentSlot({team, index});
+    if (team === 'blue') {
+      const hero = blueRef.current[index];
+      if (hero) setUserHeroId(hero.id);
+    }
+  }, []);
+
+  const handleSelectHero = useCallback((hero) => {
+    selectHero(hero);
+    if (currentSlot?.team === 'blue') setUserHeroId(hero.id);
+  }, [selectHero, currentSlot]);
+
+  const handleRecClick = useCallback((heroId) => {
+    const hero = getHeroById(heroId);
+    if (!hero) return;
+    const idx = blueRef.current.findIndex(h => h === null);
+    if (idx === -1) return;
+    selectHero(hero, 'blue', idx);
+    setUserHeroId(hero.id);
+  }, [selectHero]);
+
+  return h(Fragment, null,
+    h(Header, {onReset: resetAll, onSwap: swapTeams}),
+    h('main', {className:'flex-1 max-w-6xl mx-auto w-full px-4 py-6 space-y-6'},
+      h('section', null,
+        h(TeamBuilder, {
+          blueTeam, redTeam, currentSlot,
+          onSlotClick: handleSlotClick,
+          onSlotRemove: removeHero,
+          onSelect: handleSelectHero,
+          onClose: () => setCurrentSlot(null),
+          onRandomFill: randomFill,
+        })
+      ),
+      counterPicks.length > 0 && h('section', null,
+        h(RecommendationPanel, {picks: counterPicks, onSelect: handleRecClick})
+      ),
+      h('section', null,
+        h(AnalysisPanel, {winRateResult, buildRec, selectedHero: userHero, bothFull})
+      )
+    ),
+    h('footer', {className:'footer'},
+      h('p', {className:'text-xs text-dim'}, '王者荣耀英雄选择助手 · 数据仅供娱乐参考 · 实际游戏请以版本为准')
+    )
+  );
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(h(App));
+</script>
+</body>
+</html>

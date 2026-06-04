@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  background: linear-gradient(135deg, #0a0e17 0%, #1a0a0a 50%, #0a0e17 100%);
+  color: #e2e8f0;
+  min-height: 100vh;
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #111827;
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* 英雄槽位选中发光效果 */
+.slot-glow {
+  box-shadow: 0 0 15px rgba(201, 168, 76, 0.6);
+  border-color: #c9a84c !important;
+}
+
+/* 标签页样式 */
+.tab-active {
+  background: linear-gradient(135deg, rgba(201, 168, 76, 0.2), rgba(201, 168, 76, 0.05));
+  border-bottom: 2px solid #c9a84c;
+  color: #c9a84c;
+}
+
+/* 胜率环形图 */
+.gauge-circle {
+  transition: stroke-dashoffset 0.8s ease-out;
+}
